@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Chess has moved</title>
+<link rel="canonical" href="https://jengliang.github.io/voice-chess/">
+<p>Voice Chess has moved. <a href="/voice-chess/">Continue to the board</a></p>
+<script>
+const board = document.querySelector('a')
+board.search = location.search
+board.hash = location.hash
+location.replace(board.href)
+</script>
+</html>
