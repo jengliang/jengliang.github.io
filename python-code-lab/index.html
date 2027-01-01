@@ -62,9 +62,9 @@ details p{margin-top:10px;overflow-wrap:anywhere}
 </div>
 <footer><span>Runs in this tab with Pyodide · No program storage</span><span>Ctrl / ⌘ + Enter to run</span></footer>
 <details id="agent-instructions"><summary>How to send Python from an AI agent</summary>
-<p>Open https://jengliang.github.io/python-code-lab/ in the user's browser. Fill the “Python code” editor with the complete script, click Run and check Output. For revisions, replace the editor contents and run again. Use print() for text and matplotlib.pyplot for plots. Each run starts fresh.</p>
-<p>For short scripts, open <code>https://jengliang.github.io/python-code-lab/#code=</code> followed by <code>encodeURIComponent(source)</code>. The lab removes the fragment after loading. Click Run to execute. An HTTP POST to GitHub Pages cannot reach this tab.</p>
-<p>Only run code you trust. Links contain the full source and may remain in chat, clipboard or history. Avoid secrets. The runtime and packages download from jsDelivr. Closing or refreshing the page discards your work.</p>
+<p>Open <code>https://jengliang.github.io/python-code-lab/#code=</code> followed by <code>encodeURIComponent(source)</code> in the user’s browser. The lab removes the fragment and runs the script automatically. Do not click Run after opening a code link. For revisions, open a new link with the complete updated script.</p>
+<p>For manual entry, fill the “Python code” editor and click Run. Use print() for text and matplotlib.pyplot for plots. Check Output when possible. Each run starts fresh. An HTTP POST to GitHub Pages cannot reach this tab.</p>
+<p>Only open code links you trust. They run immediately and contain the full source, which may remain in chat, clipboard or history. Avoid secrets. The runtime and packages download from jsDelivr. Closing or refreshing the page discards your work.</p>
 </details></main>
 <script>
 'use strict'
@@ -130,12 +130,11 @@ function receive() {
     empty()
     editor.value=code
     lines()
-    status('Review before running')
+    execute()
   } catch {status('Invalid code link','error')}
 }
 window.onhashchange=receive
 $('guide').onclick=()=> $('agent-instructions').open=true
-receive()
 // The worker runs inside an opaque-origin frame, away from the Projects site.
 function pythonWorker() {
   self.onmessage=async ({data:source})=>{
@@ -201,8 +200,7 @@ window.addEventListener('message',e=>{
     $('plots').append(img)
   }
 })
-run.onclick=()=>{
-  if(frame) return fail('Execution stopped.')
+function execute(){
   if(!editor.value.trim()){editor.focus();return status('Enter Python first')}
   empty()
   $('hint').hidden=true
@@ -219,5 +217,7 @@ run.onclick=()=>{
   document.body.append(frame)
   timer=setTimeout(()=>fail('Time limit reached (120 seconds).'),120000)
 }
+run.onclick=()=>frame ? fail('Execution stopped.') : execute()
+receive()
 </script>
 </html>
