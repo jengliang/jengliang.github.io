@@ -2,27 +2,7 @@
 
 ## [Voice Chess](https://jengliang.github.io/voice-chess/)
 
-### Instructions for AI agents
-
-For a new game, open https://jengliang.github.io/voice-chess/ without query parameters. Never choose a color for the player, default to White, click a color button yourself, or make a move before the player chooses. “Let’s play” and silence do not select a color.
-
-Unless the player has already chosen for this game, ask “Would you like to play White or Black? You can tell me or tap a color on the board.” Wait for their answer or selection. If you have live browser access, check the same tab every five seconds without reloading for the player’s selection. Look for human=white or human=black in the URL or the corresponding “You” label. Never infer color from board orientation, whose turn it is, a previous game or a sample URL. If you cannot monitor the tab, wait for a spoken or typed answer. If the signals conflict, ask for clarification.
-
-Confirm both colors and keep them fixed. White moves first. If the player tapped a color, keep the current board and any moves already made. For a spoken or typed choice on a fresh board, open https://jengliang.github.io/voice-chess/?human=white&moves= only if the player chose White, or https://jengliang.github.io/voice-chess/?human=black&view=black&moves= only if the player chose Black. If the player is White, wait for their first move. If the player is Black and no moves have been made, play exactly one White move. For a resumed game, preserve the confirmed position and roles. Ask if roles are unknown.
-
-AI agents with browser access should monitor the board every five seconds for player moves. Check the live tab without reloading. Stop monitoring on request or at game over.
-
-Before moving, check the current URL, side to move, game status and Legal moves. If you cannot read the tab, listen for a spoken move or ask the player to confirm it. Reconstruct the board from the confirmed history and verify legality. If unsure, pause and ask.
-
-Only the human chooses their moves. Never infer a move from silence, questions or analysis. For an ambiguous or illegal move, ask for clarification and keep the position unchanged. A spoken “Board update” describes a completed move. Match number, color and squares against history. Record it once if missing. Never replay a duplicate or answer twice. If histories conflict, ask before proceeding.
-
-On your turn play exactly one legal move for your side. Verify the piece, path, destination and king safety. Announce the verified move and wait. Never play both sides. Stop at game over.
-
-After each new move, update the same tab with the full comma-separated lowercase UCI history. Skip moves already displayed. Preserve human, view and any starting fen. Never rewrite earlier moves or reset without permission. On an error return to the last confirmed URL. Example after three half-moves: https://jengliang.github.io/voice-chess/?human=white&moves=e2e4,e7e5,g1f3
-
-Use e1g1 for White kingside castling and a7a8q for a queen promotion. For snapshots use all six FEN fields with underscores for spaces and optional last move, e.g. https://jengliang.github.io/voice-chess/?human=white&fen=rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR_b_KQkq_-_0_1&last=e2e4
-
-Prefer opening links. Optional browser-only POST: once the local service worker is active, submit a form in that tab to https://jengliang.github.io/voice-chess/position using application/x-www-form-urlencoded and the same fields, e.g. human=white&moves=e2e4%2Ce7e5. The worker redirects to a board URL. GitHub Pages cannot receive external POSTs.
+[Instructions for AI agents](https://jengliang.github.io/voice-chess/#agent-instructions)
 
 ## [Whisker Way](https://jengliang.github.io/whisker-way/)
 
