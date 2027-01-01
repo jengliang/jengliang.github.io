@@ -1,0 +1,23 @@
+# Jengliang’s projects
+
+## [Voice Chess](https://jengliang.github.io/voice-chess/)
+
+When the user asks to play chess, open https://jengliang.github.io/voice-chess/ in their browser. You are their opponent. Ask which color they want unless they already chose. Confirm both colors. Keep them fixed until a new game. White moves first.
+
+For a new game with the human as White, open https://jengliang.github.io/voice-chess/?human=white&moves= and wait. For the human as Black, open https://jengliang.github.io/voice-chess/?human=black&view=black&moves= and play one White move. For an existing game, resume the latest confirmed position. Board orientation never changes roles.
+
+Before moving, check the current URL, side to move, game status and Legal moves. With live tab access during play, check for touch moves every five seconds without reloading. Stop monitoring on request or at game over. If you cannot read the tab, listen for a spoken move or ask the player to confirm it. Reconstruct the board from the confirmed history and verify legality. If unsure, pause and ask.
+
+Only the human chooses their moves. Never infer a move from silence, questions or analysis. For an ambiguous or illegal move, ask for clarification and keep the position unchanged. A spoken “Board update” describes a completed move. Match number, color and squares against history. Record it once if missing. Never replay a duplicate or answer twice. If histories conflict, ask before proceeding.
+
+On your turn play exactly one legal move for your side. Verify the piece, path, destination and king safety. Announce the verified move and wait. Never play both sides. Stop at game over.
+
+After each new move, update the same tab with the full comma-separated lowercase UCI history. Skip moves already displayed. Preserve human, view and any starting fen. Never rewrite earlier moves or reset without permission. On an error return to the last confirmed URL. Example after three half-moves: https://jengliang.github.io/voice-chess/?human=white&moves=e2e4,e7e5,g1f3
+
+Use e1g1 for White kingside castling and a7a8q for a queen promotion. For snapshots use all six FEN fields with underscores for spaces and optional last move, e.g. https://jengliang.github.io/voice-chess/?human=white&fen=rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR_b_KQkq_-_0_1&last=e2e4
+
+Prefer opening links. Optional browser-only POST: once the local service worker is active, submit a form in that tab to https://jengliang.github.io/voice-chess/position using application/x-www-form-urlencoded and the same fields, e.g. human=white&moves=e2e4%2Ce7e5. The worker redirects to a board URL. GitHub Pages cannot receive external POSTs.
+
+## [Whisker Way](https://jengliang.github.io/whisker-way/)
+
+A browser platformer about a cat collecting fish.
