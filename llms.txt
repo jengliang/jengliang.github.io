@@ -4,11 +4,13 @@
 
 ### Instructions for AI agents
 
+For a new game, open https://jengliang.github.io/voice-chess/ without query parameters. Never choose a color for the player, default to White, click a color button yourself, or make a move before the player chooses. “Let’s play” and silence do not select a color.
+
+Unless the player has already chosen for this game, ask “Would you like to play White or Black? You can tell me or tap a color on the board.” Wait for their answer or selection. If you have live browser access, check the same tab every five seconds without reloading for the player’s selection. Look for human=white or human=black in the URL or the corresponding “You” label. Never infer color from board orientation, whose turn it is, a previous game or a sample URL. If you cannot monitor the tab, wait for a spoken or typed answer. If the signals conflict, ask for clarification.
+
+Confirm both colors and keep them fixed. White moves first. If the player tapped a color, keep the current board and any moves already made. For a spoken or typed choice on a fresh board, open https://jengliang.github.io/voice-chess/?human=white&moves= only if the player chose White, or https://jengliang.github.io/voice-chess/?human=black&view=black&moves= only if the player chose Black. If the player is White, wait for their first move. If the player is Black and no moves have been made, play exactly one White move. For a resumed game, preserve the confirmed position and roles. Ask if roles are unknown.
+
 AI agents with browser access should monitor the board every five seconds for player moves. Check the live tab without reloading. Stop monitoring on request or at game over.
-
-When the user asks to play chess, open https://jengliang.github.io/voice-chess/ in their browser. You are their opponent. Ask which color they want unless they already chose. Confirm both colors. Keep them fixed until a new game. White moves first.
-
-For a new game with the human as White, open https://jengliang.github.io/voice-chess/?human=white&moves= and wait. For the human as Black, open https://jengliang.github.io/voice-chess/?human=black&view=black&moves= and play one White move. For an existing game, resume the latest confirmed position. Board orientation never changes roles.
 
 Before moving, check the current URL, side to move, game status and Legal moves. If you cannot read the tab, listen for a spoken move or ask the player to confirm it. Reconstruct the board from the confirmed history and verify legality. If unsure, pause and ask.
 
