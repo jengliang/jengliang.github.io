@@ -12,4 +12,4 @@ A browser platformer about a cat collecting fish.
 
 [Agent instructions](https://jengliang.github.io/python-code-lab/#agent-instructions)
 
-Fill the Python code editor directly in the user's browser and click Run. Check Output. For short scripts open the lab URL with #code= followed by encodeURIComponent(source), then click Run. Never commit generated programs or send them as HTTP requests to GitHub.
+Open the lab URL with #code= followed by encodeURIComponent(source) in the user's browser. The script runs automatically. Do not click Run after opening a code link. Alternatively, fill the editor directly and click Run. Check Output when possible. Never commit generated programs or send them as HTTP requests to GitHub.
