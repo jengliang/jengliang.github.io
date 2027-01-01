@@ -2,11 +2,15 @@
 
 ## [Voice Chess](https://jengliang.github.io/voice-chess/)
 
+### Instructions for AI agents
+
+AI agents with browser access should monitor the board every five seconds for player moves. Check the live tab without reloading. Stop monitoring on request or at game over.
+
 When the user asks to play chess, open https://jengliang.github.io/voice-chess/ in their browser. You are their opponent. Ask which color they want unless they already chose. Confirm both colors. Keep them fixed until a new game. White moves first.
 
 For a new game with the human as White, open https://jengliang.github.io/voice-chess/?human=white&moves= and wait. For the human as Black, open https://jengliang.github.io/voice-chess/?human=black&view=black&moves= and play one White move. For an existing game, resume the latest confirmed position. Board orientation never changes roles.
 
-Before moving, check the current URL, side to move, game status and Legal moves. With live tab access during play, check for touch moves every five seconds without reloading. Stop monitoring on request or at game over. If you cannot read the tab, listen for a spoken move or ask the player to confirm it. Reconstruct the board from the confirmed history and verify legality. If unsure, pause and ask.
+Before moving, check the current URL, side to move, game status and Legal moves. If you cannot read the tab, listen for a spoken move or ask the player to confirm it. Reconstruct the board from the confirmed history and verify legality. If unsure, pause and ask.
 
 Only the human chooses their moves. Never infer a move from silence, questions or analysis. For an ambiguous or illegal move, ask for clarification and keep the position unchanged. A spoken “Board update” describes a completed move. Match number, color and squares against history. Record it once if missing. Never replay a duplicate or answer twice. If histories conflict, ask before proceeding.
 
