@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Python Code Lab · jengliang</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f2;color:#1a312f;font:15px/1.55 system-ui,sans-serif}
+main{width:min(1450px,94%);margin:auto}
+header,.tools,.bar,footer,.buttons{display:flex;align-items:center;gap:12px}
+header,.tools,.bar,footer{justify-content:space-between}
+header{padding:22px 0;border-bottom:1px solid #ced7d0}
+a{color:#265e56;text-decoration:none;font-weight:600}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,34px);letter-spacing:-.05em}
+h2{font-size:16px;letter-spacing:-.02em}
+.tools{padding:25px 0;flex-wrap:wrap}
+button,summary{cursor:pointer;font:600 14px system-ui;color:inherit}
+button{background:white;border:1px solid #cdd7d1;border-radius:9px;padding:9px 14px}
+button:hover,summary:hover{color:#087863;border-color:#087863}
+#run{background:#126856;color:white;border-color:transparent;padding:11px 24px}
+#run:hover{background:#084b3f}
+#run.busy{background:#ab4032}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+section{border-radius:15px;background:white;border:1px solid #d6ded8;overflow:hidden;min-width:0}
+.bar{padding:12px 17px;height:58px;border-bottom:1px solid #dee5df}
+.bar button{padding:5px 9px;font-size:13px}
+.editor{display:flex;background:#152c2b;color:#f1f8ef}
+.editor,#result{height:clamp(360px,60vh,850px)}
+textarea,pre,#numbers,code{font:15px/1.65 Consolas,monospace}
+#numbers{padding:19px 13px;overflow:hidden;white-space:pre;text-align:right;color:#8aa9a1;border-right:1px solid #34504b;min-width:44px}
+textarea{flex:1;min-width:0;resize:none;background:transparent;color:inherit;padding:19px 15px;border:0;tab-size:4;outline-offset:-3px}
+textarea::placeholder{color:#a7c0b9}
+#result{padding:20px;overflow:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+img{width:100%;display:block;margin:12px auto}
+#hint{text-align:center;margin:12vh auto 0;color:#647871}
+#hint svg{width:135px;display:block;margin:auto auto 15px}
+#hint b{display:block;color:#314d45;font-size:18px}
+#state,footer{color:#536b63;font-size:13px}
+#state:before{content:"";display:inline-block;width:8px;height:8px;background:#259975;border-radius:50%;margin-right:7px}
+#state.busy:before{background:#de9238}
+#errors,#state.error{color:#ac382a}
+footer{padding:14px 2px;flex-wrap:wrap}
+details{margin:12px 0 35px;max-width:850px}
+details p{margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:800px){.panes{grid-template-columns:100%}.editor,#result{height:38vh;min-height:245px}#hint{margin-top:4vh}.tools{padding:15px 0}.buttons{gap:6px}button{padding:8px}header{padding:14px 0}}
+</style>
+<main>
+<header><a href="/">← Projects</a><a href="#agent-instructions" id="guide">Agent instructions ↘</a></header>
+<div class="tools"><h1>Python Code Lab</h1>
+<div class="buttons"><button id="clear">Clear</button><button id="link">Copy link</button><button id="run">▶ Run</button></div></div>
+<div class="panes">
+<section><div class="bar"><h2>Python</h2><button id="copy">Copy code</button></div>
+<div class="editor"><div id="numbers" aria-hidden="true">1</div>
+<textarea id="source" aria-label="Python code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste Python here or open an agent link…" ></textarea></div></section>
+<section><div class="bar"><h2>Output</h2><span id="state" role="status">Ready</span></div>
+<div id="result"><div id="hint">
+<svg viewBox="0 0 140 80" aria-hidden="true"><path stroke="#d6e6df" d="M6 15H134M6 40H134M6 65H134"/><path fill="#b4ded0" d="M18 65V42H33V65M47 65V23H62V65M76 65V36H91V65M105 65V12H120V65"/><path d="M6 49Q38 -6 68 33T134 16" fill="none" stroke="#177565" stroke-width="4" stroke-linecap="round"/></svg>
+<b>Ready to run</b>Text and plots will appear here.</div>
+<pre id="out"></pre><div id="plots"></div><pre id="errors"></pre></div></section>
+</div>
+<footer><span>Runs in this tab with Pyodide · No program storage</span><span>Ctrl / ⌘ + Enter to run</span></footer>
+<details id="agent-instructions"><summary>How to send Python from an AI agent</summary>
+<p>Open https://jengliang.github.io/python-code-lab/ in the user's browser. Fill the “Python code” editor with the complete script, click Run and check Output. For revisions, replace the editor contents and run again. Use print() for text and matplotlib.pyplot for plots. Each run starts fresh.</p>
+<p>For short scripts, open <code>https://jengliang.github.io/python-code-lab/#code=</code> followed by <code>encodeURIComponent(source)</code>. The lab removes the fragment after loading. Click Run to execute. An HTTP POST to GitHub Pages cannot reach this tab.</p>
+<p>Only run code you trust. Links contain the full source and may remain in chat, clipboard or history. Avoid secrets. The runtime and packages download from jsDelivr. Closing or refreshing the page discards your work.</p>
+</details></main>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const editor = $('source'), run = $('run'), statusLine = $('state')
+let frame, timer, started, limit
+function status(text, type='') {
+  statusLine.textContent = text
+  statusLine.className = type
+}
+function lines() {
+  $('numbers').textContent = Array.from({length:editor.value.split('\n').length},(_,i)=>i+1).join('\n')
+  $('numbers').scrollTop = editor.scrollTop
+}
+editor.onscroll = () => $('numbers').scrollTop = editor.scrollTop
+editor.oninput = () => {
+  lines()
+  if (!frame && !$('hint').hidden) status('Ready')
+  else if (!frame) status('Edited · run again')
+}
+editor.onkeydown = e => {
+  if (e.key === 'Tab' && !e.shiftKey) {
+    e.preventDefault()
+    editor.setRangeText('    ',editor.selectionStart,editor.selectionEnd,'end')
+    editor.oninput()
+  }
+}
+document.addEventListener('keydown',e=>{
+  if ((e.ctrlKey||e.metaKey) && e.key==='Enter' && !e.repeat) {
+    e.preventDefault()
+    if (!frame) run.click()
+  }
+})
+function reset() {
+  frame?.remove()
+  frame=null
+  clearTimeout(timer)
+  editor.readOnly=false
+  run.textContent='▶ Run'
+  run.className=''
+}
+function empty() {
+  reset()
+  for(const id of ['out','plots','errors']) $(id).replaceChildren()
+  $('hint').hidden=false
+  status('Ready')
+}
+$('clear').onclick=()=>{empty();editor.value='';lines();editor.focus()}
+async function copy(button,value) {
+  const label=button.id==='link'?'Copy link':'Copy code'
+  try {await navigator.clipboard.writeText(value);button.textContent='Copied ✓'}
+  catch {button.textContent='Copy failed'}
+  setTimeout(()=>button.textContent=label,1600)
+}
+$('copy').onclick=()=>copy($('copy'),editor.value)
+$('link').onclick=()=>copy($('link'),location.href.split(/[?#]/)[0]+'#code='+encodeURIComponent(editor.value))
+function receive() {
+  if(location.hash==='#agent-instructions') $('agent-instructions').open=true
+  if(!location.hash.startsWith('#code=')) return
+  try {
+    const code=decodeURIComponent(location.hash.slice(6))
+    history.replaceState(null,'',location.pathname)
+    empty()
+    editor.value=code
+    lines()
+    status('Review before running')
+  } catch {status('Invalid code link','error')}
+}
+window.onhashchange=receive
+$('guide').onclick=()=> $('agent-instructions').open=true
+receive()
+// The worker runs inside an opaque-origin frame, away from the Projects site.
+function pythonWorker() {
+  self.onmessage=async ({data:source})=>{
+    const send=(kind,value)=>self.postMessage({kind,value})
+    try {
+      const indexURL='https://cdn.jsdelivr.net/pyodide/v0.29.3/full/'
+      importScripts(indexURL+'pyodide.js')
+      const py=await loadPyodide({indexURL,stdout:s=>send('out',s+'\n'),stderr:s=>send('errors',s+'\n')})
+      send('status','Loading imports…')
+      py.runPython("import os, warnings; os.environ['MPLBACKEND']='Agg'; warnings.filterwarnings('ignore', message='FigureCanvasAgg is non-interactive, and thus cannot be shown')")
+      await py.loadPackagesFromImports(source,{messageCallback:()=>{}})
+      send('status','Running…')
+      await py.runPythonAsync(source)
+      py.runPython("import sys; sys.stdout.flush(); sys.stderr.flush()")
+      if(py.runPython("'matplotlib.pyplot' in sys.modules")){
+        const figures=py.runPython(`
+import matplotlib.pyplot as _plt, io as _io, base64 as _b64
+def _render(n):
+    buf = _io.BytesIO()
+    _plt.figure(n).savefig(buf, format="png", bbox_inches="tight", dpi=130)
+    return _b64.b64encode(buf.getvalue()).decode()
+[_render(n) for n in _plt.get_fignums()[:12]]
+`)
+        for(const png of figures.toJs()) send('plot',png)
+      }
+      send('done')
+    } catch(e) {send('error',String(e.message||e))}
+  }
+}
+function bridge(workerSource) {
+  const worker=new Worker(URL.createObjectURL(new Blob([workerSource],{type:'text/javascript'})))
+  worker.onmessage=e=>parent.postMessage(e.data,'*')
+  worker.onerror=e=>parent.postMessage({kind:'error',value:e.message||'Worker failed to start'},'*')
+  window.onmessage=e=>{if(e.source===parent) worker.postMessage(e.data)}
+  parent.postMessage({kind:'ready'},'*')
+}
+function fail(message){
+  reset()
+  $('errors').textContent+=message
+  status('Stopped','error')
+}
+window.addEventListener('message',e=>{
+  if(!frame || e.source!==frame.contentWindow || !e.data) return
+  const {kind,value}=e.data
+  if(kind==='ready') return frame.contentWindow.postMessage(editor.value,'*')
+  if(kind==='done'){
+    reset()
+    if(!$('out').textContent && !$('errors').textContent && !$('plots').children.length) $('out').textContent='No output. Use print() to display a value.'
+    return status('Completed · '+((performance.now()-started)/1000).toFixed(2)+' s')
+  }
+  if(typeof value!=='string') return
+  if(kind==='status') status(value,'busy')
+  if(kind==='error') fail(value)
+  if(kind==='out'||kind==='errors'){
+    limit-=value.length
+    if(limit<0) return fail('Text output exceeded 1 million characters.')
+    $(kind).append(value)
+  }
+  if(kind==='plot' && /^[A-Za-z0-9+/=]+$/.test(value)){
+    const img=new Image()
+    img.alt='Python figure '+($('plots').children.length+1)
+    img.src='data:image/png;base64,'+value
+    $('plots').append(img)
+  }
+})
+run.onclick=()=>{
+  if(frame) return fail('Execution stopped.')
+  if(!editor.value.trim()){editor.focus();return status('Enter Python first')}
+  empty()
+  $('hint').hidden=true
+  editor.readOnly=true
+  run.className='busy'
+  run.textContent='■ Stop'
+  status('Loading Python…','busy')
+  started=performance.now()
+  limit=1e6
+  frame=document.createElement('iframe')
+  frame.hidden=true
+  frame.sandbox='allow-scripts'
+  frame.srcdoc=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net/pyodide/v0.29.3/full/; worker-src blob:; connect-src https://cdn.jsdelivr.net/pyodide/v0.29.3/full/"><script>(${bridge})(${JSON.stringify('('+pythonWorker+')()')})<\/script>`
+  document.body.append(frame)
+  timer=setTimeout(()=>fail('Time limit reached (120 seconds).'),120000)
+}
+</script>
+</html>
